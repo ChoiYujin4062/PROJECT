@@ -37,7 +37,10 @@ const bookController = {
         description, writingMarks, hasName, damage, type, deposit, period 
       } = req.body;
 
-      const images = req.files ? req.files.map(file => `/uploads/${file.filename}`) : [];
+      const images = req.files ? req.files.map(file => {
+        const base64Image = file.buffer.toString('base64');
+        return `data:${file.mimetype};base64,${base64Image}`;
+      }) : [];
 
       const newBook = new Book({
         title, author, department, subject, professor, price, description,

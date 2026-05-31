@@ -6,15 +6,7 @@ const bookController = require('../controllers/bookController');
 const { protect } = require('../middleware/authMiddleware');
 
 // Multer Storage Setup
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'public/uploads/');
-  },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + path.extname(file.originalname));
-  }
-});
-const upload = multer({ storage: storage });
+const upload = multer({ storage: multer.memoryStorage() });
 
 router.get('/', bookController.getAllBooks);
 router.get('/new', protect, bookController.renderNewForm);
