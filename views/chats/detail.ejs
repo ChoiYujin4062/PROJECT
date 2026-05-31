@@ -1,0 +1,123 @@
+<%- include('../partials/header') %>
+
+<div class="chat-detail-container">
+    <div class="chat-header">
+        <a href="/chats" class="back-btn">&larr;</a>
+        <h2><%= room.book ? room.book.title : '삭제된 도서' %></h2>
+        <span class="chat-with">
+            <strong><%= user._id.toString() === room.buyer._id.toString() ? room.seller.name : room.buyer.name %></strong>님과의 채팅창
+        </span>
+    </div>
+
+    <div id="messages" class="messages-list">
+        <% messages.forEach(msg => { %>
+            <div class="message <%= msg.sender._id.toString() === user._id.toString() ? 'mine' : 'theirs' %>">
+                <span class="sender-name"><%= msg.sender.name %></span>
+                <div class="msg-content"><%= msg.text %></div>
+                <span class="msg-time"><%= msg.createdAt.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %></span>
+            </div>
+        <% }) %>
+    </div>
+
+    <div class="chat-footer">
+        <% 
+            const hasRated = (user._id.toString() === room.buyer._id.toString() && room.buyerRated) || 
+                             (user._id.toString() === room.seller._id.toString() && room.sellerRated);
+        %>
+        <% if (!hasRated) { %>
+            <div class="rating-container" id="rating-area">
+                <span class="rating-label">상대방 매너 평가:</span>
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars"></label>
+                    <input type="radio" id="star4.5" name="rating" value="4.5" /><label class="half" for="star4.5" title="4.5 stars"></label>
+                    <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars"></label>
+                    <input type="radio" id="star3.5" name="rating" value="3.5" /><label class="half" for="star3.5" title="3.5 stars"></label>
+                    <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars"></label>
+                    <input type="radio" id="star2.5" name="rating" value="2.5" /><label class="half" for="star2.5" title="2.5 stars"></label>
+                    <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars"></label>
+                    <input type="radio" id="star1.5" name="rating" value="1.5" /><label class="half" for="star1.5" title="1.5 stars"></label>
+                    <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"></label>
+                    <input type="radio" id="star0.5" name="rating" value="0.5" /><label class="half" for="star0.5" title="0.5 stars"></label>
+                </div>
+                <button type="button" class="btn-rate" onclick="submitRating()">평가하기</button>
+            </div>
+        <% } %>
+
+        <form id="chat-form" class="chat-input-area">
+            <input type="text" id="msg-input" placeholder="메시지를 입력하세요..." autocomplete="off" required>
+            <button type="submit">전송</button>
+        </form>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const roomId = '<%= room._id %>';
+    const userId = '<%= user._id %>';
+
+    // Join room
+    socket.emit('joinRoom', roomId);
+
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('msg-input');
+    const messages = document.getElementById('messages');
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (input.value) {
+            socket.emit('chatMessage', {
+                roomId: roomId,
+                senderId: userId,
+                text: input.value
+            });
+            input.value = '';
+        }
+    });
+
+    async function submitRating() {
+        const rating = document.querySelector('input[name="rating"]:checked');
+        if (!rating) return alert('평점을 선택해주세요.');
+
+        try {
+            const response = await fetch(`/chats/${roomId}/rate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ score: rating.value })
+            });
+            const result = await response.json();
+            if (result.success) {
+                alert(result.message);
+                document.getElementById('rating-area').style.display = 'none';
+            } else {
+                alert(result.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('평가 도중 오류가 발생했습니다.');
+        }
+    }
+
+    socket.on('message', (msg) => {
+        const div = document.createElement('div');
+        div.classList.add('message');
+        div.classList.add(msg.sender === userId ? 'mine' : 'theirs');
+        
+        div.innerHTML = `
+            <span class="sender-name">${msg.senderName}</span>
+            <div class="msg-content">${msg.text}</div>
+            <span class="msg-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+        `;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+    });
+
+    // Scroll to bottom on load
+    messages.scrollTop = messages.scrollHeight;
+</script>
+
+    // Scroll to bottom on load
+    messages.scrollTop = messages.scrollHeight;
+</script>
+
+<%- include('../partials/footer') %>

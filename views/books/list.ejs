@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+
+<div class="list-container">
+    <h1>도서 목록</h1>
+    
+    <section class="filters">
+        <form action="/books" method="GET">
+            <select name="department">
+                <option value="">전체 학부</option>
+                <option value="인문융합자율학부" <%= query.department === '인문융합자율학부' ? 'selected' : '' %>>인문융합자율학부</option>
+                <option value="사회융합자율학부" <%= query.department === '사회융합자율학부' ? 'selected' : '' %>>사회융합자율학부</option>
+                <option value="미디어콘텐츠융합자율학부" <%= query.department === '미디어콘텐츠융합자율학부' ? 'selected' : '' %>>미디어콘텐츠융합자율학부</option>
+                <option value="IT융합자율학부" <%= query.department === 'IT융합자율학부' ? 'selected' : '' %>>IT융합자율학부</option>
+            </select>
+            <input type="text" name="professor" placeholder="교수님 성함" value="<%= query.professor || '' %>">
+            <input type="text" name="search" placeholder="도서명 또는 과목명" value="<%= query.search || '' %>">
+            <button type="submit">검색</button>
+        </form>
+    </section>
+
+    <section class="book-grid">
+        <% if (books.length > 0) { %>
+            <% books.forEach(book => { %>
+                <div class="book-card">
+                    <div class="book-image-container">
+                        <a href="/books/<%= book._id %>">
+                            <div class="book-image">
+                                <% if (book.images.length > 0) { %>
+                                    <img src="<%= book.images[0] %>" alt="<%= book.title %>">
+                                <% } else { %>
+                                    <div class="no-image">이미지 없음</div>
+                                <% } %>
+                                <span class="status-badge <%= book.status %>"><%= book.status %></span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="book-info">
+                        <a href="/books/<%= book._id %>">
+                            <h3 class="book-title"><%= book.title %></h3>
+                            <p class="book-meta"><%= book.department %> | <%= book.professor %> 교수님</p>
+                            <p class="book-price">
+                                <%= book.price.toLocaleString() %>원 
+                                <span class="type-badge"><%= book.type %></span>
+                            </p>
+                        </a>
+                        
+                        <% if (user && user._id.toString() === book.seller.toString()) { %>
+                            <div class="status-manager">
+                                <form action="/books/<%= book._id %>/status" method="POST">
+                                    <select name="status" onchange="this.form.submit()">
+                                        <option value="판매중" <%= book.status === '판매중' ? 'selected' : '' %>>판매중</option>
+                                        <option value="거래중" <%= book.status === '거래중' ? 'selected' : '' %>>거래중</option>
+                                        <option value="판매완료" <%= book.status === '판매완료' ? 'selected' : '' %>>판매완료</option>
+                                    </select>
+                                </form>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <p class="no-results">등록된 도서가 없습니다.</p>
+        <% } %>
+    </section>
+</div>
+
+<%- include('../partials/footer') %>

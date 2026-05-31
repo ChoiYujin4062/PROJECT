@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+
+<div class="rooms-container">
+    <h1>채팅 목록</h1>
+    <div class="room-list">
+        <% if (rooms.length > 0) { %>
+            <% rooms.forEach(room => { %>
+                <a href="/chats/<%= room._id %>" class="room-item">
+                    <div class="room-info">
+                        <h3><%= room.book ? room.book.title : '삭제된 도서' %></h3>
+                        <p>
+                            상대방: <%= user._id.toString() === room.buyer._id.toString() ? room.seller.name : room.buyer.name %>
+                        </p>
+                        <% if (room.lastMessage) { %>
+                            <p class="last-msg"><%= room.lastMessage %></p>
+                        <% } %>
+                    </div>
+                    <div class="room-meta">
+                        <span class="date"><%= room.updatedAt.toLocaleDateString() %></span>
+                    </div>
+                </a>
+            <% }) %>
+        <% } else { %>
+            <p class="no-results">참여 중인 채팅방이 없습니다.</p>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,46 @@
+    </main>
+    <footer>
+        <p>&copy; 2026 성공회북. All rights reserved.</p>
+    </footer>
+
+    <% if (user) { %>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const globalSocket = io();
+        const currentUserId = '<%= user._id %>';
+        const notificationDot = document.getElementById('chat-notification-dot');
+
+        // Identify this user to join their personal room
+        globalSocket.emit('identify', currentUserId);
+
+        // Listen for new messages globally
+        globalSocket.on('message', (msg) => {
+            // Show dot if:
+            // 1. Message is not from me
+            // 2. I am NOT on the chat detail page for this room
+            const isNotMe = msg.sender !== currentUserId;
+            const isOnSpecificChatPage = window.location.pathname.includes('/chats/') && window.location.pathname !== '/chats';
+
+            if (isNotMe && !isOnSpecificChatPage) {
+                if (notificationDot) notificationDot.style.display = 'block';
+                sessionStorage.setItem('hasNewMessage', 'true');
+            }
+        });
+
+        // Check for stored notification on load
+        if (sessionStorage.getItem('hasNewMessage') === 'true') {
+            if (!window.location.pathname.startsWith('/chats')) {
+                if (notificationDot) notificationDot.style.display = 'block';
+            } else {
+                sessionStorage.removeItem('hasNewMessage');
+            }
+        }
+
+        // Hide dot when entering chat list
+        if (window.location.pathname === '/chats') {
+            sessionStorage.removeItem('hasNewMessage');
+        }
+    </script>
+    <% } %>
+</body>
+</html>

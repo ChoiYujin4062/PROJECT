@@ -1,0 +1,87 @@
+<%- include('../partials/header') %>
+
+<div class="detail-container">
+    <div class="detail-header">
+        <div class="book-images-carousel">
+            <% if (book.images.length > 0) { %>
+                <% book.images.forEach(img => { %>
+                    <img src="<%= img %>" alt="<%= book.title %>">
+                <% }) %>
+            <% } else { %>
+                <div class="no-image-large">이미지 없음</div>
+            <% } %>
+        </div>
+        <div class="book-summary">
+            <span class="status-badge large <%= book.status %>"><%= book.status %></span>
+            <h1><%= book.title %></h1>
+            <p class="author"><%= book.author %></p>
+            <div class="price-section">
+                <span class="price"><%= book.price.toLocaleString() %>원</span>
+                <span class="type-badge large"><%= book.type %></span>
+            </div>
+            <% if (book.type === '대여') { %>
+                <div class="rental-info">
+                    <p>보증금: <%= book.rentalOptions.deposit.toLocaleString() %>원</p>
+                    <p>대여 기간: <%= book.rentalOptions.period %></p>
+                </div>
+            <% } %>
+            <hr>
+            <div class="seller-info">
+                <% 
+                    const avgScore = book.seller.mannerScoreCount > 0 
+                        ? (book.seller.mannerScoreSum / book.seller.mannerScoreCount).toFixed(1) 
+                        : '0.0';
+                    
+                    // Color interpolation logic: 0 (Red) -> 5 (Blue)
+                    // score 0: rgb(220, 38, 38) [Red]
+                    // score 5: rgb(37, 99, 235) [Blue]
+                    const scoreNum = parseFloat(avgScore);
+                    const r = Math.round(220 - (scoreNum * (220 - 37) / 5));
+                    const g = Math.round(38 + (scoreNum * (99 - 38) / 5));
+                    const b = Math.round(38 + (scoreNum * (235 - 38) / 5));
+                    const scoreColor = `rgb(${r}, ${g}, ${b})`;
+                %>
+                <p>판매자: <strong><%= book.seller.name %></strong> (<%= book.seller.department %>)</p>
+                <p class="manner-score-display">신뢰 지수: <span style="color: <%= scoreColor %>; font-weight: bold;"><%= avgScore %> / 5.0</span></p>
+            </div>
+            <% if (user && user._id.toString() !== book.seller._id.toString()) { %>
+                <form action="/chats" method="POST">
+                    <input type="hidden" name="bookId" value="<%= book._id %>">
+                    <input type="hidden" name="receiverId" value="<%= book.seller._id %>">
+                    <button type="submit" class="btn-primary chat-btn">판매자와 채팅하기</button>
+                </form>
+            <% } else if (!user) { %>
+                <a href="/auth/login" class="btn-primary chat-btn">로그인 후 채팅 가능</a>
+            <% } else { %>
+                <button class="btn-secondary chat-btn" disabled>내 게시물입니다</button>
+            <% } %>
+        </div>
+    </div>
+
+    <div class="detail-content">
+        <section class="info-section">
+            <h3>강의 정보</h3>
+            <ul>
+                <li><strong>학부:</strong> <%= book.department %></li>
+                <li><strong>과목명:</strong> <%= book.subject %></li>
+                <li><strong>교수님:</strong> <%= book.professor %> 교수님</li>
+            </ul>
+        </section>
+
+        <section class="info-section">
+            <h3>도서 상태</h3>
+            <ul>
+                <li><strong>필기 흔적:</strong> <%= book.condition.writingMarks %></li>
+                <li><strong>이름 기입:</strong> <%= book.condition.hasName ? '있음' : '없음' %></li>
+                <li><strong>파손 상태:</strong> <%= book.condition.damage %></li>
+            </ul>
+        </section>
+
+        <section class="info-section">
+            <h3>상세 설명</h3>
+            <p class="description"><%= book.description || '상세 설명이 없습니다.' %></p>
+        </section>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

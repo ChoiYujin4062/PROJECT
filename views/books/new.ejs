@@ -1,0 +1,290 @@
+<%- include('../partials/header') %>
+
+<div class="form-container">
+    <h1>도서 등록</h1>
+    
+    <!-- Barcode Scanner Section -->
+    <section class="barcode-scanner-section">
+        <h3>ISBN 바코드 스캔</h3>
+        <p class="helper-text">바코드를 촬영하거나 사진을 업로드하면 도서 정보가 자동으로 입력됩니다.</p>
+        
+        <div id="scanner-container" style="display: none;"></div>
+        
+        <!-- Loading Spinner -->
+        <div id="scan-loading" class="scan-loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>도서 정보를 찾는 중입니다...</p>
+        </div>
+
+        <div class="scanner-controls">
+            <button type="button" id="btn-scan" class="btn-secondary">바코드 촬영 시작</button>
+            <label for="isbn-image-upload" class="btn-secondary custom-file-upload">
+                바코드 사진 업로드
+            </label>
+            <input type="file" id="isbn-image-upload" accept="image/*" style="display: none;">
+        </div>
+
+        <div class="manual-isbn-input">
+            <input type="text" id="manual-isbn" placeholder="ISBN 13자리 숫자 직접 입력">
+            <button type="button" id="btn-isbn-search" class="btn-primary">정보 조회</button>
+        </div>
+    </section>
+
+    <form action="/books" method="POST" enctype="multipart/form-data">
+        <section>
+            <h3>기본 정보</h3>
+            <div class="form-group">
+                <label for="title">도서명</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="author">저자</label>
+                <input type="text" id="author" name="author" required>
+            </div>
+            <div class="form-group">
+                <label for="department">학과</label>
+                <select name="department" id="department" required>
+                    <option value="">학과 선택</option>
+                    <option value="인문융합자율학부">인문융합자율학부</option>
+                    <option value="사회융합자율학부">사회융합자율학부</option>
+                    <option value="미디어콘텐츠융합자율학부">미디어콘텐츠융합자율학부</option>
+                    <option value="IT융합자율학부">IT융합자율학부</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="subject">과목명</label>
+                <input type="text" id="subject" name="subject" required>
+            </div>
+            <div class="form-group">
+                <label for="professor">교수님</label>
+                <input type="text" id="professor" name="professor" required>
+            </div>
+        </section>
+
+        <section>
+            <h3>가격 및 유형</h3>
+            <div class="form-group">
+                <label>거래 유형</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="type" value="판매" checked onclick="toggleRental(false)">
+                        <span>판매</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="type" value="대여" onclick="toggleRental(true)">
+                        <span>대여</span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="price">가격</label>
+                <input type="number" id="price" name="price" required>
+            </div>
+            <div id="rental-options" style="display:none;">
+                <div class="form-group">
+                    <label for="deposit">보증금</label>
+                    <input type="number" id="deposit" name="deposit">
+                </div>
+                <div class="form-group">
+                    <label for="period">대여 기간</label>
+                    <select name="period" id="period">
+                        <option value="학기">한 학기</option>
+                        <option value="시험기간">시험 기간</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h3>도서 상태</h3>
+            <div class="form-group">
+                <label>필기 흔적</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="writingMarks" value="상">
+                        <span>상 (거의 없음)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="writingMarks" value="중">
+                        <span>중 (보통)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="writingMarks" value="하">
+                        <span>하 (많음)</span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>이름 기입 여부</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="hasName" value="false" checked>
+                        <span>없음</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="hasName" value="true">
+                        <span>있음</span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>파손 상태</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="damage" value="없음" checked>
+                        <span>없음</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="damage" value="약간">
+                        <span>약간</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="damage" value="심함">
+                        <span>심함</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h3>추가 정보</h3>
+            <div class="form-group">
+                <label for="images">이미지 (최대 5장)</label>
+                <input type="file" id="images" name="images" multiple accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="description">상세 설명</label>
+                <textarea id="description" name="description" rows="5"></textarea>
+            </div>
+        </section>
+
+        <button type="submit" class="btn-primary">등록하기</button>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script>
+<script>
+    function toggleRental(show) {
+        document.getElementById('rental-options').style.display = show ? 'block' : 'none';
+    }
+
+    // Barcode Scanner Logic
+    const btnScan = document.getElementById('btn-scan');
+    const isbnImageUpload = document.getElementById('isbn-image-upload');
+    const scannerContainer = document.getElementById('scanner-container');
+    let isScanning = false;
+
+    // 1. Camera Scanning
+    btnScan.addEventListener('click', () => {
+        if (!isScanning) {
+            startScanner();
+        } else {
+            stopScanner();
+        }
+    });
+
+    // 2. Image Upload Scanning
+    isbnImageUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            Quagga.decodeSingle({
+                src: event.target.result,
+                numOfWorkers: 0,  // Needs to be 0 when used within a browser for single image decoding
+                decoder: {
+                    readers: ["ean_reader"]
+                },
+            }, function(result) {
+                if(result && result.codeResult) {
+                    fetchBookInfo(result.codeResult.code);
+                } else {
+                    alert("사진에서 바코드를 인식하지 못했습니다. 더 선명한 사진으로 시도해 주세요.");
+                }
+            });
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // 3. Manual ISBN Input Search
+    const btnIsbnSearch = document.getElementById('btn-isbn-search');
+    const manualIsbnInput = document.getElementById('manual-isbn');
+
+    btnIsbnSearch.addEventListener('click', () => {
+        const isbn = manualIsbnInput.value.trim();
+        if (isbn.length < 10) return alert('올바른 ISBN 번호를 입력해주세요.');
+        fetchBookInfo(isbn);
+    });
+
+    function startScanner() {
+        scannerContainer.style.display = 'block';
+        btnScan.textContent = '스캔 중단';
+        isScanning = true;
+
+        Quagga.init({
+            inputStream: {
+                name: "Live",
+                type: "LiveStream",
+                target: scannerContainer,
+                constraints: {
+                    facingMode: "environment"
+                },
+            },
+            decoder: {
+                readers: ["ean_reader"] // ISBN is usually EAN-13
+            }
+        }, function (err) {
+            if (err) {
+                console.error(err);
+                alert("카메라를 시작할 수 없습니다.");
+                return;
+            }
+            Quagga.start();
+        });
+
+        Quagga.onDetected(async (data) => {
+            const code = data.codeResult.code;
+            if (code) {
+                // To avoid multiple triggers
+                Quagga.offDetected(); 
+                stopScanner();
+                fetchBookInfo(code);
+            }
+        });
+    }
+
+    function stopScanner() {
+        Quagga.stop();
+        scannerContainer.style.display = 'none';
+        btnScan.textContent = '바코드 스캔 시작';
+        isScanning = false;
+    }
+
+    async function fetchBookInfo(isbn) {
+        const loading = document.getElementById('scan-loading');
+        loading.style.display = 'block';
+
+        try {
+            const response = await fetch(`/api/isbn/${isbn}`);
+            const data = await response.json();
+            
+            if (data.documents && data.documents.length > 0) {
+                const book = data.documents[0];
+                document.getElementById('title').value = book.title;
+                document.getElementById('author').value = book.authors.join(', ');
+                document.getElementById('description').value = book.contents;
+                alert(`도서 정보를 찾았습니다: ${book.title}`);
+            } else {
+                alert("해당 ISBN으로 도서 정보를 찾을 수 없습니다. 직접 입력해주세요.");
+            }
+        } catch (err) {
+            console.error('Fetch Error:', err);
+            alert("서버와 통신 중 오류가 발생했습니다.");
+        } finally {
+            loading.style.display = 'none';
+        }
+    }
+</script>
+
+<%- include('../partials/footer') %>

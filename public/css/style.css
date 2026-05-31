@@ -1,0 +1,472 @@
+:root {
+    --primary-color: #556b2f; /* Dark Olive/Khaki for primary emphasis */
+    --secondary-color: #fdfdfb;
+    --accent-color: #708238; /* Soft Khaki for borders and lines */
+    --bg-color: #f5f5f0; /* Light Beige background */
+    --text-color: #2c2c2c;
+    --light-gray: #d1d1c4; /* Muted khaki gray */
+    --white: #ffffff;
+    --error-color: #bc4b41;
+    --success-color: #6b8e23; /* Olive Drab */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    line-height: 1.6;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+/* Layout */
+header {
+    background-color: var(--white);
+    color: var(--primary-color);
+    padding: 1.2rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 2px solid var(--accent-color);
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo a {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.chat-link {
+    position: relative;
+    display: inline-block;
+}
+
+.red-dot {
+    position: absolute;
+    top: -2px;
+    right: -8px;
+    width: 8px;
+    height: 8px;
+    background-color: #ff4d4d;
+    border-radius: 50%;
+    border: 1px solid var(--white);
+    box-shadow: 0 0 4px rgba(255, 77, 77, 0.5);
+}
+
+nav ul {
+    display: flex;
+    gap: 2rem;
+}
+
+nav ul a {
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+nav ul a:hover {
+    color: var(--accent-color);
+}
+
+main {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+    min-height: calc(100vh - 200px);
+}
+
+footer {
+    text-align: center;
+    padding: 3rem;
+    background-color: var(--bg-color);
+    border-top: 1px solid var(--light-gray);
+    color: #888;
+    font-size: 0.9rem;
+}
+
+/* Buttons */
+.btn-primary {
+    display: inline-block;
+    background-color: var(--primary-color);
+    color: var(--white);
+    padding: 0.9rem 2rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-primary:hover {
+    background-color: #3e4f22;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(85, 107, 47, 0.2);
+}
+
+/* Barcode Scanner & Loading */
+.barcode-scanner-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px dashed var(--light-gray);
+    text-align: center;
+}
+
+.scan-loading {
+    margin: 1rem 0;
+    text-align: center;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-left-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.helper-text {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 1rem;
+}
+
+.scanner-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.custom-file-upload {
+    display: inline-block;
+    padding: 0.8rem 1.5rem;
+    cursor: pointer;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1px solid var(--accent-color) !important;
+}
+
+#scanner-container {
+    width: 100%;
+    max-width: 400px;
+    height: 250px;
+    margin: 1rem auto;
+    border: 2px solid var(--accent-color);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+#scanner-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#scanner-container .drawingBuffer {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.manual-isbn-input {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.manual-isbn-input input {
+    max-width: 250px;
+    padding: 0.6rem;
+    border: 1px solid var(--light-gray);
+    border-radius: 6px;
+}
+
+.manual-isbn-input button {
+    padding: 0.6rem 1.2rem;
+}
+
+/* Forms & Containers */
+.auth-container, .form-container, .detail-container, .rooms-container, .chat-detail-container {
+    background: var(--white);
+    padding: 2.5rem;
+    border-radius: 16px;
+    border: 1px solid var(--accent-color);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 0.9rem;
+    border: 1.5px solid var(--light-gray);
+    border-radius: 8px;
+    background-color: #fcfcf9;
+    transition: border-color 0.3s;
+}
+
+/* Radio Buttons Styling */
+.radio-group {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-weight: 500 !important;
+    font-size: 0.95rem;
+}
+
+.radio-label input[type="radio"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+
+.radio-label span {
+    display: inline-block;
+    line-height: 1;
+}
+
+/* Book List */
+.filters {
+    margin-bottom: 3rem;
+    background: var(--white);
+    padding: 1.8rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--accent-color);
+}
+
+.book-card {
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--light-gray);
+    transition: all 0.3s ease;
+}
+
+.book-image img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+.book-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent-color);
+    box-shadow: 0 12px 24px rgba(112, 130, 56, 0.1);
+}
+
+/* Book Detail */
+.book-images-carousel img {
+    max-width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+}
+
+.status-badge {
+    border-radius: 4px;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid transparent;
+}
+
+.status-badge.판매중 { 
+    background-color: #f0f4e8; 
+    color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.status-badge.거래중 { 
+    background-color: #fff9e6; 
+    color: #d97706; /* Deep Orange */
+    border-color: #f59e0b;
+}
+
+.status-badge.판매완료 { 
+    background-color: #fef2f2; 
+    color: #dc2626; /* Red */
+    border-color: #ef4444;
+}
+
+.status-manager {
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--light-gray);
+}
+
+.status-manager select {
+    width: 100%;
+    padding: 0.4rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--accent-color);
+    border-radius: 4px;
+    background-color: #fcfcf9;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.type-badge {
+    color: var(--primary-color);
+    border: 1px solid var(--accent-color);
+    background-color: #f9faf5;
+}
+
+/* Chatting */
+.manner-score-display {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+}
+
+/* Manner Score Star Rating */
+.rating-container {
+    padding: 1rem;
+    background-color: #f9faf5;
+    border-top: 1px solid var(--light-gray);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.rating-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.star-rating input { display: none; }
+
+.star-rating label {
+    color: #ccc;
+    cursor: pointer;
+    font-size: 1.5rem;
+    padding: 0 0.1rem;
+}
+
+.star-rating label:before {
+    content: "\2605";
+}
+
+.star-rating label.half:before {
+    content: "\2605";
+    position: absolute;
+    width: 0.75rem;
+    overflow: hidden;
+}
+
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: var(--accent-color);
+}
+
+.btn-rate {
+    background-color: var(--accent-color);
+    color: var(--white);
+    border: none;
+    padding: 0.4rem 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.chat-footer {
+    border-top: 1px solid var(--light-gray);
+}
+
+.msg-content {
+    padding: 0.8rem 1rem;
+    border-radius: 15px;
+    position: relative;
+}
+
+.sender-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+    color: var(--accent-color);
+}
+
+.mine .sender-name {
+    align-self: flex-end;
+}
+
+.theirs .sender-name {
+    align-self: flex-start;
+}
+
+.mine .msg-content {
+    background-color: transparent;
+    border: 1.5px solid var(--primary-color);
+    color: var(--primary-color);
+}
+
+.theirs .msg-content {
+    background-color: transparent;
+    border: 1.5px solid var(--accent-color);
+    color: var(--text-color);
+}
+
+.mine .msg-content {
+    border-bottom-right-radius: 2px;
+}
+
+.theirs .msg-content {
+    border-bottom-left-radius: 2px;
+}
+
